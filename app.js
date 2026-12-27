@@ -610,11 +610,28 @@ $('dlg-yes').addEventListener('click', () => {
 });
 setInterval(() => { const t = localDay(); if (t !== TODAY) { TODAY = t; renderStats(); } }, 60000);
 
+// fold/unfold with a height animation (details elements open and close instantly otherwise)
+document.querySelectorAll('details.fold').forEach(d => {
+  const body = d.querySelector('.fold-body'); let anim = null;
+  d.classList.toggle('on', d.open);
+  d.querySelector('summary').addEventListener('click', e => {
+    e.preventDefault();
+    const opening = !d.classList.contains('on');
+    d.classList.toggle('on', opening);
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) { d.open = opening; return; }
+    const from = anim ? body.getBoundingClientRect().height : (opening ? 0 : body.offsetHeight);
+    anim?.cancel();
+    if (opening) d.open = true;
+    const to = opening ? body.scrollHeight : 0;
+    anim = body.animate([{ height: from + 'px', opacity: opening ? 0 : 1 }, { height: to + 'px', opacity: opening ? 1 : 0 }], { duration: 280, easing: 'cubic-bezier(.2,.7,.2,1)' });
+    anim.onfinish = () => { anim = null; if (!opening) d.open = false; };
+  });
+});
 bindSettings(); renderStats(); renderLevels(); buildQueue(); next();
 initPf(); initBasics(); initNums(); initCulture(); route();
 connect();
 // offline use as an installable app (not available inside the claude.ai viewer, which is fine)
-if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) navigator.serviceWorker.register('sw.js').catch(() => {});
+if ('serviceWorker' in navigator && self === top && (location.protocol === 'https:' || location.hostname === 'localhost')) navigator.serviceWorker.register('sw.js').catch(() => {});
 
 async function connect() {
   const cl = window.claude; if (!cl || !cl.use) return;

@@ -172,7 +172,7 @@ function next() {
   if (cur && S.set.auto && curDir === 'fx') speak(sayOf(cur.w, cur.lang), cur.lang);
 }
 function grade(g) {
-  if (!cur) return;
+  if (!cur || flipping) return;
   const k = cur.k, now = Date.now();
   let c = S.cards[k];
   const isNew = !c;
@@ -242,7 +242,25 @@ function next2(c, i) {
   const nb = i === 2 ? Math.min(7, b + 1) : Math.min(7, b + 2);
   const d = INT[nb]; return d === 1 ? 'morgen' : `in ${d} Tagen`;
 }
-function reveal() { if (phase !== 'ask') return; phase = 'shown'; renderCard(); if (curDir === 'de' && S.set.auto) speak(sayOf(cur.w, cur.lang), cur.lang); }
+// turn the card over like a real index card: rotate to the edge, swap the content, rotate back in
+let flipping = false;
+async function flip(render) {
+  const el = $('card');
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches || !el.animate) { render(); return; }
+  flipping = true;
+  try {
+    await el.animate([{ transform: 'perspective(1400px) rotateY(0deg)' }, { transform: 'perspective(1400px) rotateY(90deg)' }], { duration: 170, easing: 'cubic-bezier(.4,0,1,1)' }).finished;
+    render();
+    await el.animate([{ transform: 'perspective(1400px) rotateY(-90deg)' }, { transform: 'perspective(1400px) rotateY(0deg)' }], { duration: 230, easing: 'cubic-bezier(0,0,.2,1)' }).finished;
+  } catch (e) { render(); }
+  flipping = false;
+}
+function reveal() {
+  if (phase !== 'ask' || flipping) return;
+  phase = 'shown';
+  flip(renderCard).then(() => $('card').querySelector('[data-g="2"]')?.focus({ preventScroll: true }));
+  if (curDir === 'de' && S.set.auto) speak(sayOf(cur.w, cur.lang), cur.lang);
+}
 function choose(i) { if (phase !== 'ask') return; mcPicked = mcOpts[i]; phase = 'shown'; renderCard(); $('go')?.focus(); if (curDir === 'de' && S.set.auto) speak(sayOf(cur.w, cur.lang), cur.lang); }
 function goOn() { grade(mcPicked === cur ? 2 : 0); }
 document.addEventListener('keydown', e => {

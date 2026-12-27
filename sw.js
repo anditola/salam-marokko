@@ -1,6 +1,6 @@
 // Offline-Speicher für Salam Marokko.
 // Nach jeder Änderung an den Dateien VERSION hochzählen, damit alle Geräte die neue Fassung laden.
-const VERSION = 'salam-marokko-v2';
+const VERSION = 'salam-marokko-v3';
 const FILES = [
   './', 'index.html', 'app.js', 'phrases.js', 'manifest.webmanifest',
   'fonts/fonts.css',

@@ -190,7 +190,7 @@ function grade(g) {
   }
   dayRec().r++;
   save(); renderStats(); renderLevels();
-  next();
+  next(); slideIn();
 }
 // the foreign side of a card
 function foreignHtml(c, size) {
@@ -241,6 +241,12 @@ function next2(c, i) {
   const b = c ? c.b : 0;
   const nb = i === 2 ? Math.min(7, b + 1) : Math.min(7, b + 2);
   const d = INT[nb]; return d === 1 ? 'morgen' : `in ${d} Tagen`;
+}
+// the next card slides in from the right, as if pushed onto the stack
+function slideIn() {
+  const el = $('card');
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches || !el.animate) return;
+  el.animate([{ transform: 'translateX(56px)', opacity: 0 }, { transform: 'translateX(0)', opacity: 1 }], { duration: 260, easing: 'cubic-bezier(.2,.8,.2,1)' });
 }
 // turn the card over like a real index card: rotate to the edge, swap the content, rotate back in
 let flipping = false;
